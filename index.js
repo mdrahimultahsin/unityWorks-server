@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-const {MongoClient, ServerApiVersion} = require("mongodb");
+const {MongoClient, ServerApiVersion, ObjectId} = require("mongodb");
 require("dotenv").config();
 const app = express();
 app.use(cors());
@@ -20,8 +20,18 @@ async function run() {
   try {
     await client.connect();
     const eventCollection = client.db("unityworksDB").collection("events");
+    const joinedEventCollection = client
+      .db("unityworksDB")
+      .collection("joinedEvents");
     app.get("/events", async (req, res) => {
       const result = await eventCollection.find().toArray();
+      res.send(result);
+    });
+    //get single event
+    app.get("/view-event/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)};
+      const result = await eventCollection.findOne(query);
       res.send(result);
     });
     app.post("/add-event", async (req, res) => {
@@ -30,6 +40,24 @@ async function run() {
       const result = await eventCollection.insertOne(eventData);
       res.status(201).send({...result, message: "added event"});
     });
+
+    // Joined event
+    app.get("/joined-events", async (req, res) => {
+      const email = req.query.email;
+      let query = {};
+      if (email) {
+        query = {userEmail: email};
+      }
+      const result = await joinedEventCollection.find(query).sort({ eventDate: 1 }).toArray();
+      console.log(result);
+      res.send(result);
+    });
+    app.post("/join-event", async (req, res) => {
+      const joinedEventData = req.body;
+      const result = await joinedEventCollection.insertOne(joinedEventData);
+      res.send(result);
+    });
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ping: 1});
     console.log(
