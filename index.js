@@ -48,13 +48,28 @@ async function run() {
       if (email) {
         query = {userEmail: email};
       }
-      const result = await joinedEventCollection.find(query).sort({ eventDate: 1 }).toArray();
+      const result = await joinedEventCollection
+        .find(query)
+        .sort({eventDate: 1})
+        .toArray();
       console.log(result);
       res.send(result);
     });
     app.post("/join-event", async (req, res) => {
       const joinedEventData = req.body;
       const result = await joinedEventCollection.insertOne(joinedEventData);
+      res.send(result);
+    });
+    app.patch("/join-event/:id", async (req, res) => {
+      const {id} = req.params;
+      const filter = {_id: new ObjectId(id)};
+      const updateDoc = {
+        $inc: {
+          participant: 1,
+        },
+      };
+      const options = {upsert:true}
+      const result = await eventCollection.updateOne(filter, updateDoc,options);
       res.send(result);
     });
 
