@@ -63,7 +63,7 @@ async function run() {
     });
     app.post("/add-event", async (req, res) => {
       const eventData = req.body;
-      console.log(eventData);
+     
       const result = await eventCollection.insertOne(eventData);
       res.status(201).send({...result, message: "added event"});
     });
@@ -79,7 +79,7 @@ async function run() {
         .find(query)
         .sort({eventDate: 1})
         .toArray();
-      console.log(result);
+      
       res.send(result);
     });
     app.post("/join-event", async (req, res) => {
