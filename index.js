@@ -24,9 +24,36 @@ async function run() {
       .db("unityworksDB")
       .collection("joinedEvents");
     app.get("/events", async (req, res) => {
-      const result = await eventCollection.find().toArray();
+      const email = req.query.email;
+      let query = {};
+      if (email) {
+        query = {email: email};
+      }
+      const result = await eventCollection.find(query).toArray();
       res.send(result);
     });
+
+    //Update Events
+    app.patch("/events/:id",async(req,res)=>{
+      const {id} = req.params;
+      const updatedEventData = req.body;
+      const filter ={_id:new ObjectId(id)}
+      const updateDoc = {
+        $set:updatedEventData
+      }
+      const result = await eventCollection.updateOne(filter,updateDoc);
+      res.send(result)
+    })
+
+    // Delete Events
+    app.delete("/events/:id", async (req, res) => {
+      const {id} = req.params;
+      
+      const query = {_id: new ObjectId(id)};
+      const result = await eventCollection.deleteOne(query);
+      res.send(result);
+    });
+
     //get single event
     app.get("/view-event/:id", async (req, res) => {
       const id = req.params.id;
@@ -68,8 +95,12 @@ async function run() {
           participant: 1,
         },
       };
-      const options = {upsert:true}
-      const result = await eventCollection.updateOne(filter, updateDoc,options);
+      const options = {upsert: true};
+      const result = await eventCollection.updateOne(
+        filter,
+        updateDoc,
+        options
+      );
       res.send(result);
     });
 
