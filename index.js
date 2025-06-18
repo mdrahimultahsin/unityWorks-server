@@ -25,30 +25,41 @@ async function run() {
       .collection("joinedEvents");
     app.get("/events", async (req, res) => {
       const email = req.query.email;
+      const category = req.query.category;
+      const search = req.query.search;
+
       let query = {};
       if (email) {
         query = {email: email};
+      } else if (search) {
+        query = {title: {$regex: search, $options: "i"}};
+      } else if (category) {
+        if (category === "all") {
+          query = {};
+        } else {
+          query = {eventType: category};
+        }
       }
       const result = await eventCollection.find(query).toArray();
       res.send(result);
     });
 
     //Update Events
-    app.patch("/events/:id",async(req,res)=>{
+    app.patch("/events/:id", async (req, res) => {
       const {id} = req.params;
       const updatedEventData = req.body;
-      const filter ={_id:new ObjectId(id)}
+      const filter = {_id: new ObjectId(id)};
       const updateDoc = {
-        $set:updatedEventData
-      }
-      const result = await eventCollection.updateOne(filter,updateDoc);
-      res.send(result)
-    })
+        $set: updatedEventData,
+      };
+      const result = await eventCollection.updateOne(filter, updateDoc);
+      res.send(result);
+    });
 
     // Delete Events
     app.delete("/events/:id", async (req, res) => {
       const {id} = req.params;
-      
+
       const query = {_id: new ObjectId(id)};
       const result = await eventCollection.deleteOne(query);
       res.send(result);
@@ -63,7 +74,7 @@ async function run() {
     });
     app.post("/add-event", async (req, res) => {
       const eventData = req.body;
-     
+
       const result = await eventCollection.insertOne(eventData);
       res.status(201).send({...result, message: "added event"});
     });
@@ -79,8 +90,21 @@ async function run() {
         .find(query)
         .sort({eventDate: 1})
         .toArray();
-      
+
       res.send(result);
+    });
+    app.get("/already-joined/:id", async (req, res) => {
+      const id = req.params.id;
+      const email = req.headers.email;
+      const result = await joinedEventCollection.findOne({
+        eventId: id,
+        userEmail: email,
+      });
+      if (result) {
+        res.send({isJoined: true});
+      } else {
+        res.send({isJoined: false});
+      }
     });
     app.post("/join-event", async (req, res) => {
       const joinedEventData = req.body;
