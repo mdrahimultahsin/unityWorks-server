@@ -32,7 +32,13 @@ async function run() {
       if (email) {
         query = {email: email};
       } else if (search) {
-        query = {title: {$regex: search, $options: "i"}};
+        query = {
+          $or: [
+            {title: {$regex: search, $options: "i"}},
+            {description: {$regex: search, $options: "i"}},
+            {location: {$regex: search, $options: "i"}},
+          ],
+        };
       } else if (category) {
         if (category === "all") {
           query = {};
