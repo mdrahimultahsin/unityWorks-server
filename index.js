@@ -23,34 +23,46 @@ async function run() {
     const joinedEventCollection = client
       .db("unityworksDB")
       .collection("joinedEvents");
+    
+
+
     app.get("/events", async (req, res) => {
       const email = req.query.email;
       const category = req.query.category;
       const search = req.query.search;
 
-      let query = {};
+      const today = new Date().toISOString();
+
+      let query = {
+        eventDate: {$gte: today},
+      };
+
       if (email) {
-        query = {email: email};
-      } else if (search) {
-        query = {
-          $or: [
-            {title: {$regex: search, $options: "i"}},
-            {description: {$regex: search, $options: "i"}},
-            {location: {$regex: search, $options: "i"}},
-          ],
-        };
-      } else if (category) {
-        if (category === "all") {
-          query = {};
-        } else {
-          query = {eventType: category};
-        }
+        query.email = email;
       }
-      const result = await eventCollection.find(query).toArray();
+
+      if (search) {
+        query.$or = [
+          {title: {$regex: search, $options: "i"}},
+          {description: {$regex: search, $options: "i"}},
+          {location: {$regex: search, $options: "i"}},
+        ];
+      }
+
+      
+      if (category && category !== "all") {
+        query.eventType = category;
+      }
+
+      const result = await eventCollection
+        .find(query)
+        .sort({eventDate: 1})
+        .toArray();
+
       res.send(result);
     });
 
-    //Update Events
+    // Update Events
     app.patch("/events/:id", async (req, res) => {
       const {id} = req.params;
       const updatedEventData = req.body;
