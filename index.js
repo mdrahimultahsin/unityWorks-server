@@ -7,11 +7,11 @@ const port = process.env.PORT || 3000;
 
 //firebase admin sdk
 const admin = require("firebase-admin");
-const serviceAccount = require("./unityworks-firebase-adminsdk.json");
-// const decoded = Buffer.from(process.env.FB_SECRET_KEY, "base64").toString(
-//   "utf8"
-// );
-// const serviceAccount = JSON.parse(decoded);
+
+const decoded = Buffer.from(process.env.FB_SECRET_KEY, "base64").toString(
+  "utf8"
+);
+const serviceAccount = JSON.parse(decoded);
 
 //middleware
 app.use(cors());
